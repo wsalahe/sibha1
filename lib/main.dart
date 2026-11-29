@@ -31,7 +31,25 @@ const kinds = <String>[
   'لا إله إلا أنت سبحانك إني كنت من الظالمين',
   'ربنا اغفر لنا ذنوبنا وإسرافنا في أمرنا',
   'سيد الاستغفار: اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت',
+  // أذكار وتسبيح (من ١٥)
+  'سبحان الله',
+  'الحمد لله',
+  'الله أكبر',
+  'لا إله إلا الله',
+  'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير',
+  'سبحان الله وبحمده',
+  'سبحان الله العظيم وبحمده',
+  'سبحان الله وبحمده، سبحان الله العظيم',
+  'لا حول ولا قوة إلا بالله',
+  'اللهم صل وسلم على نبينا محمد',
+  'سبحان الله والحمد لله ولا إله إلا الله والله أكبر',
+  'سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته',
 ];
+const firstDhikr = 15;
+
+// عدد الحسنات المنصوص عليه: لكل (statedUnit) تكرار تُكتب (statedVal) حسنة. 0 = لا رقم منصوص.
+const statedUnit = <int>[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0];
+const statedVal = <int>[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1000, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0];
 
 // الفضل المذكور نصاً لكل عبارة (فارغ = لا يوجد نص صحيح بفضل خاص بها).
 const rewards = <String>[
@@ -47,8 +65,41 @@ const rewards = <String>[
   'فضل مذكور: «لم يدعُ بها مسلم في شيء إلا استجاب الله له» — الترمذي ٣٥٠٥ (صحيح).',
   '',
   'فضل مذكور: من قالها بيقين نهاراً فمات قبل المساء فهو من أهل الجنة، ومثله ليلاً — البخاري ٦٣٠٦.',
+  'عدد مذكور: «يسبّح مائة تسبيحة فيُكتب له ألف حسنة أو يُحطّ عنه ألف خطيئة» — مسلم ٢٦٩٨. (الحساب بالتناسب: ١٠ لكل تسبيحة؛ «أو» تعني أن الأمر قد يكون حطّ خطايا بدل الحسنات)',
+  'فضل مذكور: «والحمد لله تملأ الميزان» — مسلم ٢٢٣.',
+  'فضل مذكور: «بكل تكبيرة صدقة» — مسلم ١٠٠٦.',
+  'فضل مذكور: «أفضل الذكر لا إله إلا الله» — الترمذي ٣٣٨٣ (حسّنه الألباني).',
+  'عدد مذكور: من قالها مائة مرة في اليوم كُتبت له مائة حسنة ومُحيت عنه مائة سيئة وكانت له عِدل عشر رقاب — البخاري ٣٢٩٣ ومسلم ٢٦٩١. (الحساب بالتناسب: حسنة لكل مرة حسب النص، دون ضرب في ١٠)',
+  'فضل مذكور: من قالها مائة مرة في اليوم حُطّت خطاياه وإن كانت مثل زبد البحر — البخاري ٦٤٠٥ ومسلم ٢٦٩١.',
+  'فضل مذكور: «من قال سبحان الله العظيم وبحمده غُرست له نخلة في الجنة» — الترمذي ٣٤٦٤ (حسن صحيح).',
+  'فضل مذكور: «كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن» — البخاري ٦٤٠٦ ومسلم ٢٦٩٤.',
+  'فضل مذكور: «كنز من كنوز الجنة» — البخاري ٤٢٠٥ ومسلم ٢٧٠٤.',
+  'فضل مذكور: «من صلى عليّ صلاة صلى الله عليه بها عشراً» — مسلم ٤٠٨.',
+  'فضل مذكور: «لأن أقولها أحب إليّ مما طلعت عليه الشمس» — مسلم ٢٦٩٥.',
+  'فضل مذكور: قال النبي ﷺ إنها أربع كلمات لو وُزنت بما قالته جويرية من التسبيح الطويل لوزنتهن — مسلم ٢٧٢٦.',
 ];
 const baselineNote = 'تقدير لا وعد: لم يرد حديث صحيح أو حسن بعدد حسنات محدد لأي عبارة هنا، فالحساب بالقاعدة القرآنية: «مَن جَاءَ بِالْحَسَنَةِ فَلَهُ عَشْرُ أَمْثَالِهَا» (الأنعام ١٦٠). كل استغفار = حسنة × ١٠. الله يضاعف لمن يشاء وهو أعلم بقبول العمل.';
+
+String rewardOf(int i) => i < rewards.length ? rewards[i] : '';
+/// حسنات نوع واحد: بالنص إن وُجد رقم منصوص (بالتناسب)، وإلا تقدير ×١٠.
+({int value, bool stated}) hasanatOf(int i, int n) {
+  if (i < statedUnit.length && statedUnit[i] > 0) return (value: n * statedVal[i] ~/ statedUnit[i], stated: true);
+  return (value: n * 10, stated: false);
+}
+
+const dailyGoal = 20000;
+const weeklyGoal = 140000;
+const perDayForMonthYear = 20000;
+int daysInMonthOf(DateTime d) => DateTime(d.year, d.month + 1, 0).day;
+int daysInYearOf(DateTime d) => DateTime(d.year, 12, 31).difference(DateTime(d.year, 1, 1)).inDays + 1;
+String dayKey(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+int sumDays(Map<String, dynamic> days, DateTime from, DateTime to) {
+  var t = 0;
+  for (var d = DateTime(from.year, from.month, from.day); !d.isAfter(to); d = DateTime(d.year, d.month, d.day + 1)) {
+    t += (days[dayKey(d)] as num?)?.toInt() ?? 0;
+  }
+  return t;
+}
 
 String ad(int n) => n.toString().split('').map((d) => String.fromCharCode(0x660 + int.parse(d))).join();
 String adg(int n) {
@@ -148,6 +199,7 @@ class SibhaPage extends StatefulWidget {
 
 class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
   Timer? midnight;
+  bool down = false;
   int kind = 0, target = 100, round = 0, lifetime = 0, today = 0;
   List<int> perKind = List.filled(kinds.length, 0);
   Map<String, dynamic> days = {};
@@ -270,8 +322,9 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
                 ),
             ]),
             const SizedBox(height: 12),
-            const Text('نوع الاستغفار', style: TextStyle(fontSize: 18, color: gold)),
-            for (var i = 0; i < kinds.length; i++)
+            for (var i = 0; i < kinds.length; i++) ...[
+              if (i == 0) const Padding(padding: EdgeInsets.only(top: 4), child: Text('الاستغفار', style: TextStyle(fontSize: 18, color: gold))),
+              if (i == firstDhikr) const Padding(padding: EdgeInsets.only(top: 12), child: Text('التسبيح والأذكار', style: TextStyle(fontSize: 18, color: gold))),
               ListTile(
                 dense: true,
                 title: Text(kinds[i], style: TextStyle(fontSize: 15, color: i == kind ? gold : Colors.white)),
@@ -282,6 +335,7 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
                   Navigator.pop(ctx);
                 },
               ),
+            ],
           ]),
         ),
       )),
@@ -307,12 +361,21 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
     final f = growthOf(lifetime);
     final lush = f > 0.45;
     final titleColor = f > 0.75 ? Colors.white : const Color(0xFF4A2F1B);
-    final accent = Color.lerp(const Color(0xFF6B4423), const Color(0xFF0E5C63), (f * 2).clamp(0.0, 1.0))!;
-    final glow = Color.lerp(const Color(0xFFE8B96B), const Color(0xFF5DE0E6), (f * 2).clamp(0.0, 1.0))!;
+    Color stageC(List<Color> cs) {
+      final x = (f * 3).clamp(0.0, 3.0);
+      final i = x.floor().clamp(0, 2);
+      return Color.lerp(cs[i], cs[i + 1], x - i)!;
+    }
+    final accent = stageC(const [Color(0xFF8D6E3F), Color(0xFF2A9D8F), Color(0xFF1F9D7A), Color(0xFF14B8A6)]);
+    final glow = stageC(const [Color(0xFFE8B96B), Color(0xFF7FE3D0), Color(0xFF5EEAD4), Color(0xFF7FE3D0)]);
+    final dailyP = (today / dailyGoal).clamp(0.0, 1.0);
     return Scaffold(
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: tap,
+        onTapDown: (_) => setState(() => down = true),
+        onTapUp: (_) => setState(() => down = false),
+        onTapCancel: () => setState(() => down = false),
         child: Stack(fit: StackFit.expand, children: [
           ForestBg(lifetime: lifetime),
           Positioned.fill(child: CustomPaint(painter: CracksPainter(f))),
@@ -326,7 +389,7 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
                   const Spacer(),
                 ]),
               ),
-              Text('السبحة الإلكترونية', style: TextStyle(fontSize: 30, color: titleColor, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Color(0x88FFFFFF), blurRadius: 6)])),
+              Text('السبحة الإلكترونية', style: TextStyle(fontFamily: 'Amiri', fontSize: 34, color: titleColor, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Color(0x88FFFFFF), blurRadius: 6)])),
               Text('الهدف: ${adg(goal)}', style: TextStyle(fontSize: 17, color: titleColor.withValues(alpha: .85))),
               const SizedBox(height: 8),
               GestureDetector(
@@ -358,6 +421,18 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
                       Text(target == 0 ? 'الدورة: ${ad(round)}' : 'الدورة: ${ad(round)} / ${ad(target)}', style: const TextStyle(fontSize: 16, color: Colors.white, shadows: [Shadow(color: Colors.black87, blurRadius: 5)])),
                       SizedBox(width: 360, height: 60, child: CustomPaint(painter: StreamsPainter(f, lifetime > 0, roundProg))),
                       Text('اليوم: ${adg(today)}  ·  ${stageOf(f)}', style: const TextStyle(fontSize: 16, color: gold, fontWeight: FontWeight.bold, shadows: [Shadow(color: Colors.black87, blurRadius: 5)])),
+                      const SizedBox(height: 4),
+                      SizedBox(
+                        width: 230,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(5),
+                          child: Stack(children: [
+                            Container(height: 8, color: Colors.black38),
+                            FractionallySizedBox(widthFactor: dailyP, child: Container(height: 8, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF14B8A6), Color(0xFF7BC47F), Color(0xFFD4AF37)])))),
+                          ]),
+                        ),
+                      ),
+                      Text('هدف اليوم ${adg(today)} / ${adg(dailyGoal)}', style: const TextStyle(fontSize: 12, color: Colors.white, shadows: [Shadow(color: Colors.black87, blurRadius: 4)])),
                     ]),
                   ),
                 ),
@@ -368,18 +443,25 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.end, children: [
                     roundBtn('إعادة', Icons.refresh, () { setState(() => round = 0); save(); }, accent),
-                    GestureDetector(
-                      onTap: tap,
-                      child: Container(
-                        width: 128, height: 128,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: accent,
-                          border: Border.all(color: glow, width: 4),
-                          boxShadow: [BoxShadow(color: glow.withValues(alpha: .7), blurRadius: 22, spreadRadius: 2)],
+                    AnimatedScale(
+                      scale: down ? 0.93 : 1.0,
+                      duration: const Duration(milliseconds: 90),
+                      child: GestureDetector(
+                        onTap: tap,
+                        child: Container(
+                          width: 132, height: 132,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(colors: [Color.lerp(accent, Colors.white, 0.35)!, accent, Color.lerp(accent, Colors.black, 0.3)!], stops: const [0.0, 0.65, 1.0]),
+                            border: Border.all(color: glow, width: 4),
+                            boxShadow: [
+                              BoxShadow(color: glow.withValues(alpha: .55), blurRadius: 24, spreadRadius: 2),
+                              BoxShadow(color: glow.withValues(alpha: .30), blurRadius: 48, spreadRadius: 6),
+                            ],
+                          ),
+                          alignment: Alignment.center,
+                          child: const Text('اضغط\nللتسبيح', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Amiri', fontSize: 25, color: Colors.white, fontWeight: FontWeight.bold, height: 1.3, shadows: [Shadow(color: Colors.black54, blurRadius: 6)])),
                         ),
-                        alignment: Alignment.center,
-                        child: const Text('اضغط\nللتسبيح', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, color: Colors.white, fontWeight: FontWeight.bold, height: 1.3)),
                       ),
                     ),
                     roundBtn('الإحصائيات', Icons.bar_chart, () => Navigator.push(context, MaterialPageRoute(builder: (_) => LogPage(days: days, perKind: perKind, lifetime: lifetime))), accent),
@@ -475,32 +557,88 @@ class LogPage extends StatelessWidget {
   final List<int> perKind;
   final int lifetime;
   const LogPage({super.key, required this.days, required this.perKind, required this.lifetime});
+
+  Widget goalBar(String title, int done, int goalN) {
+    final p = goalN == 0 ? 0.0 : (done / goalN).clamp(0.0, 1.0);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+            Text('${adg(done)} / ${adg(goalN)}', style: const TextStyle(fontSize: 14, color: gold)),
+          ]),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Stack(children: [
+              Container(height: 10, color: Colors.white24),
+              FractionallySizedBox(
+                widthFactor: p,
+                child: Container(height: 10, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF14B8A6), Color(0xFF7BC47F), Color(0xFFD4AF37)]))),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 4),
+          Text(p >= 1 ? 'تم تحقيق الهدف ✓' : 'المتبقي ${adg(goalN - done)}  ·  ${ad((p * 100).floor())}٪', style: TextStyle(fontSize: 12, color: p >= 1 ? const Color(0xFF7BC47F) : Colors.white70)),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final keys = days.keys.toList()..sort((a, b) => b.compareTo(a));
-    int week = 0;
     final now = DateTime.now();
-    for (var i = 0; i < 7; i++) {
-      final k = now.subtract(Duration(days: i)).toIso8601String().substring(0, 10);
-      week += (days[k] as num?)?.toInt() ?? 0;
+    final today = DateTime(now.year, now.month, now.day);
+    final sinceSat = (now.weekday + 1) % 7;
+    final weekStart = today.subtract(Duration(days: sinceSat));
+    final dayN = sumDays(days, today, today);
+    final weekN = sumDays(days, weekStart, today);
+    final monthN = sumDays(days, DateTime(now.year, now.month, 1), today);
+    final yearN = sumDays(days, DateTime(now.year, 1, 1), today);
+    final monthGoal = perDayForMonthYear * daysInMonthOf(now);
+    final yearGoal = perDayForMonthYear * daysInYearOf(now);
+    int sumKinds = 0, stated = 0, est = 0;
+    for (var i = 0; i < perKind.length; i++) {
+      sumKinds += perKind[i];
+      final h = hasanatOf(i, perKind[i]);
+      if (h.stated) {
+        stated += h.value;
+      } else {
+        est += h.value;
+      }
     }
-    if (week > lifetime) week = lifetime;
-    int sumKinds = 0;
-    for (final v in perKind) {
-      sumKinds += v;
-    }
+    // غير المصنّف من إصدار قديم يُقدَّر ×١٠
+    if (lifetime > sumKinds) est += (lifetime - sumKinds) * 10;
     return Scaffold(
-      appBar: AppBar(title: const Text('سجل الاستغفار')),
+      appBar: AppBar(title: const Text('الإحصائيات والسجل')),
       body: ListView(padding: const EdgeInsets.all(12), children: [
+        const Padding(padding: EdgeInsets.all(8), child: Text('الأهداف', style: TextStyle(fontSize: 20, color: gold))),
+        goalBar('اليوم (٢٠٬٠٠٠)', dayN, dailyGoal),
+        goalBar('هذا الأسبوع (من السبت)', weekN, weeklyGoal),
+        goalBar('هذا الشهر (${ad(daysInMonthOf(now))} يوماً × ٢٠٬٠٠٠)', monthN, monthGoal),
+        goalBar('هذه السنة (${ad(daysInYearOf(now))} يوماً × ٢٠٬٠٠٠)', yearN, yearGoal),
+        goalBar('الهدف الكبير', lifetime, goal),
         Card(child: ListTile(title: const Text('الإجمالي'), trailing: Text(adg(lifetime), style: const TextStyle(fontSize: 20, color: gold)))),
-        Card(child: ListTile(title: const Text('آخر ٧ أيام'), trailing: Text(adg(week), style: const TextStyle(fontSize: 20, color: gold)))),
+        Card(child: ListTile(
+          title: const Text('الحسنات (مذكورة + تقدير)'),
+          subtitle: Text('مذكورة بنص: ${adg(stated)}  ·  تقدير ×١٠: ${adg(est)}\n$baselineNote', style: const TextStyle(fontSize: 12)),
+          trailing: Text(adg(stated + est), style: const TextStyle(fontSize: 20, color: gold)),
+        )),
         const Padding(padding: EdgeInsets.all(8), child: Text('حسب النوع', style: TextStyle(fontSize: 20, color: gold))),
-        Card(child: ListTile(title: const Text('الحسنات المقدّرة (تقدير)'), subtitle: const Text(baselineNote, style: TextStyle(fontSize: 12)), trailing: Text(adg(lifetime * 10), style: const TextStyle(fontSize: 20, color: gold)))),
         for (var i = 0; i < kinds.length; i++)
-          if (perKind[i] > 0) ListTile(dense: true, isThreeLine: rewards[i].isNotEmpty,
-            title: Text(kinds[i], maxLines: 2, overflow: TextOverflow.ellipsis),
-            subtitle: Text('العدد ${adg(perKind[i])}  ·  حسنات مقدّرة ${adg(perKind[i] * 10)} (تقدير ×١٠)' + (rewards[i].isNotEmpty ? '\n' + rewards[i] : '\nلا فضل خاص مذكور بنص صحيح لهذه العبارة'), style: const TextStyle(fontSize: 12)),
-            trailing: Text(adg(perKind[i]))),
+          if (perKind[i] > 0) Builder(builder: (_) {
+            final h = hasanatOf(i, perKind[i]);
+            final rw = rewardOf(i);
+            return ListTile(
+              dense: true,
+              isThreeLine: rw.isNotEmpty,
+              title: Text(kinds[i], maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text('العدد ${adg(perKind[i])}  ·  حسنات ${adg(h.value)} (${h.stated ? 'حسب النص' : 'تقدير ×١٠'})' + (rw.isNotEmpty ? '\n$rw' : '\nلا فضل خاص مذكور بنص صحيح لهذه العبارة'), style: const TextStyle(fontSize: 12)),
+              trailing: Text(adg(perKind[i])),
+            );
+          }),
         if (lifetime > sumKinds) ListTile(dense: true, title: const Text('غير مصنّف (من إصدار قديم)'), trailing: Text(adg(lifetime - sumKinds))),
         const Padding(padding: EdgeInsets.all(8), child: Text('كل يوم', style: TextStyle(fontSize: 20, color: gold))),
         if (keys.isEmpty) const Padding(padding: EdgeInsets.all(8), child: Text('لا يوجد سجل بعد')),
@@ -787,7 +925,7 @@ class StreamsPainter extends CustomPainter {
 }
 
 
-const kVersion = '1.3.1';
+const kVersion = '1.4.0';
 const kRepo = 'wsalahe/sibha1';
 const nativeCh = MethodChannel('sibha/native');
 
