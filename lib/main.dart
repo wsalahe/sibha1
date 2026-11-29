@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'places.dart';
+import 'astro.dart';
 
 const gold = Color(0xFFD4AF37);
 const teal = Color(0xFF0C5C5E);
