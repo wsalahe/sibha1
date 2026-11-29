@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -145,7 +146,8 @@ class SibhaPage extends StatefulWidget {
   State<SibhaPage> createState() => _SibhaPageState();
 }
 
-class _SibhaPageState extends State<SibhaPage> {
+class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
+  Timer? midnight;
   int kind = 0, target = 100, round = 0, lifetime = 0, today = 0;
   List<int> perKind = List.filled(kinds.length, 0);
   Map<String, dynamic> days = {};
@@ -166,11 +168,57 @@ class _SibhaPageState extends State<SibhaPage> {
         perKind[i] = pk[i];
       }
     } catch (_) {}
-    today = (days[todayKey()] as int?) ?? 0;
+    // إصلاح بيانات قديمة: مجموع الأيام لا يزيد عن الإجمالي (الأيام الأقدم صحيحة والأحدث هي المتضخمة)
+    var remaining = lifetime;
+    final ks = days.keys.toList()..sort();
+    for (final k in ks) {
+      var v = (days[k] as num?)?.toInt() ?? 0;
+      if (v > remaining) v = remaining;
+      if (v < 0) v = 0;
+      days[k] = v;
+      remaining -= v;
+    }
+    today = (days[todayKey()] as num?)?.toInt() ?? 0;
+    p.setString('days', jsonEncode(days));
+    WidgetsBinding.instance.addObserver(this);
+    scheduleMidnight();
+  }
+
+  void refreshDay() {
+    final t = (days[todayKey()] as num?)?.toInt() ?? 0;
+    if (mounted && t != today) {
+      setState(() => today = t);
+    } else {
+      today = t;
+    }
+  }
+
+  void scheduleMidnight() {
+    midnight?.cancel();
+    final n = DateTime.now();
+    final next = DateTime(n.year, n.month, n.day + 1, 0, 0, 1);
+    midnight = Timer(next.difference(n), () {
+      refreshDay();
+      scheduleMidnight();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      refreshDay();
+      scheduleMidnight();
+    }
+  }
+
+  @override
+  void dispose() {
+    midnight?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   void save() {
-    days[todayKey()] = today;
     prefs.setInt('kind', kind);
     prefs.setInt('target', target);
     prefs.setInt('round', round);
@@ -181,9 +229,10 @@ class _SibhaPageState extends State<SibhaPage> {
 
   void tap() {
     setState(() {
-      today = (days[todayKey()] as int?) ?? 0;
+      today = (days[todayKey()] as num?)?.toInt() ?? 0;
       lifetime++;
       today++;
+      days[todayKey()] = today;
       round++;
       perKind[kind]++;
       pulse = !pulse;
@@ -374,7 +423,12 @@ class LogPage extends StatelessWidget {
     final now = DateTime.now();
     for (var i = 0; i < 7; i++) {
       final k = now.subtract(Duration(days: i)).toIso8601String().substring(0, 10);
-      week += (days[k] as int?) ?? 0;
+      week += (days[k] as num?)?.toInt() ?? 0;
+    }
+    if (week > lifetime) week = lifetime;
+    int sumKinds = 0;
+    for (final v in perKind) {
+      sumKinds += v;
     }
     return Scaffold(
       appBar: AppBar(title: const Text('سجل الاستغفار')),
@@ -388,9 +442,10 @@ class LogPage extends StatelessWidget {
             title: Text(kinds[i], maxLines: 2, overflow: TextOverflow.ellipsis),
             subtitle: Text('العدد ${adg(perKind[i])}  ·  حسنات مقدّرة ${adg(perKind[i] * 10)} (تقدير ×١٠)' + (rewards[i].isNotEmpty ? '\n' + rewards[i] : '\nلا فضل خاص مذكور بنص صحيح لهذه العبارة'), style: const TextStyle(fontSize: 12)),
             trailing: Text(adg(perKind[i]))),
+        if (lifetime > sumKinds) ListTile(dense: true, title: const Text('غير مصنّف (من إصدار قديم)'), trailing: Text(adg(lifetime - sumKinds))),
         const Padding(padding: EdgeInsets.all(8), child: Text('كل يوم', style: TextStyle(fontSize: 20, color: gold))),
         if (keys.isEmpty) const Padding(padding: EdgeInsets.all(8), child: Text('لا يوجد سجل بعد')),
-        for (final k in keys) ListTile(dense: true, title: Text(k.split('-').reversed.map((x) => ad(int.parse(x))).join('/')), trailing: Text(adg(days[k] as int))),
+        for (final k in keys) ListTile(dense: true, title: Text(k.split('-').reversed.map((x) => ad(int.parse(x))).join('/')), trailing: Text(adg((days[k] as num).toInt()))),
       ]),
     );
   }
@@ -672,7 +727,7 @@ class StreamsPainter extends CustomPainter {
 }
 
 
-const kVersion = '1.2.0';
+const kVersion = '1.2.1';
 const kRepo = 'wsalahe/sibha1';
 const nativeCh = MethodChannel('sibha/native');
 
