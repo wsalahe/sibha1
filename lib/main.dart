@@ -31,6 +31,23 @@ const kinds = <String>[
   'سيد الاستغفار: اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت',
 ];
 
+// الفضل المذكور نصاً لكل عبارة (فارغ = لا يوجد نص صحيح بفضل خاص بها).
+const rewards = <String>[
+  '', '', '', 
+  'فضل مذكور: «غُفر له وإن كان فرّ من الزحف» — أبو داود ١٥١٧ والترمذي ٣٥٧٧ (صححه الألباني).',
+  '', '',
+  '',
+  '',
+  '',
+  'فضل مذكور: «كتب الله له بكل مؤمن ومؤمنة حسنة» — الطبراني (حسّنه الألباني في صحيح الجامع). عدد غير محدد، فلا يُحسب رقماً.',
+  '',
+  '',
+  'فضل مذكور: «لم يدعُ بها مسلم في شيء إلا استجاب الله له» — الترمذي ٣٥٠٥ (صحيح).',
+  '',
+  'فضل مذكور: من قالها بيقين نهاراً فمات قبل المساء فهو من أهل الجنة، ومثله ليلاً — البخاري ٦٣٠٦.',
+];
+const baselineNote = 'تقدير لا وعد: لم يرد حديث صحيح أو حسن بعدد حسنات محدد لأي عبارة هنا، فالحساب بالقاعدة القرآنية: «مَن جَاءَ بِالْحَسَنَةِ فَلَهُ عَشْرُ أَمْثَالِهَا» (الأنعام ١٦٠). كل استغفار = حسنة × ١٠. الله يضاعف لمن يشاء وهو أعلم بقبول العمل.';
+
 String ad(int n) => n.toString().split('').map((d) => String.fromCharCode(0x660 + int.parse(d))).join();
 String adg(int n) {
   final s = n.toString();
@@ -363,8 +380,12 @@ class LogPage extends StatelessWidget {
         Card(child: ListTile(title: const Text('الإجمالي'), trailing: Text(adg(lifetime), style: const TextStyle(fontSize: 20, color: gold)))),
         Card(child: ListTile(title: const Text('آخر ٧ أيام'), trailing: Text(adg(week), style: const TextStyle(fontSize: 20, color: gold)))),
         const Padding(padding: EdgeInsets.all(8), child: Text('حسب النوع', style: TextStyle(fontSize: 20, color: gold))),
+        Card(child: ListTile(title: const Text('الحسنات المقدّرة (تقدير)'), subtitle: const Text(baselineNote, style: TextStyle(fontSize: 12)), trailing: Text(adg(lifetime * 10), style: const TextStyle(fontSize: 20, color: gold)))),
         for (var i = 0; i < kinds.length; i++)
-          if (perKind[i] > 0) ListTile(dense: true, title: Text(kinds[i], maxLines: 2, overflow: TextOverflow.ellipsis), trailing: Text(adg(perKind[i]))),
+          if (perKind[i] > 0) ListTile(dense: true, isThreeLine: rewards[i].isNotEmpty,
+            title: Text(kinds[i], maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: Text('العدد ${adg(perKind[i])}  ·  حسنات مقدّرة ${adg(perKind[i] * 10)} (تقدير ×١٠)' + (rewards[i].isNotEmpty ? '\n' + rewards[i] : '\nلا فضل خاص مذكور بنص صحيح لهذه العبارة'), style: const TextStyle(fontSize: 12)),
+            trailing: Text(adg(perKind[i]))),
         const Padding(padding: EdgeInsets.all(8), child: Text('كل يوم', style: TextStyle(fontSize: 20, color: gold))),
         if (keys.isEmpty) const Padding(padding: EdgeInsets.all(8), child: Text('لا يوجد سجل بعد')),
         for (final k in keys) ListTile(dense: true, title: Text(k.split('-').reversed.map((x) => ad(int.parse(x))).join('/')), trailing: Text(adg(days[k] as int))),
