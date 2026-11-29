@@ -14,7 +14,12 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sibha/native").setMethodCallHandler { call, result ->
             try {
-                if (call.method == "installApk") {
+                if (call.method == "cacheDir") {
+                    result.success(cacheDir.absolutePath)
+                } else if (call.method == "openUrl") {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(call.argument<String>("url")!!)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    result.success("ok")
+                } else if (call.method == "installApk") {
                     val path = call.argument<String>("path")!!
                     if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
                         startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

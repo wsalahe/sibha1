@@ -1014,7 +1014,7 @@ class StreamsPainter extends CustomPainter {
 }
 
 
-const kVersion = '1.5.0';
+const kVersion = '1.5.1';
 const kRepo = 'wsalahe/sibha1';
 const nativeCh = MethodChannel('sibha/native');
 
@@ -1077,8 +1077,11 @@ class _SettingsPageState extends State<SettingsPage> {
     if (apkUrl == null) return;
     setState(() { dlBusy = true; progress = 0; msg = null; });
     String? err;
+    var stage = 'تجهيز';
     try {
-      final f = File('${Directory.systemTemp.path}/Sibha-update.apk');
+      final dir = await nativeCh.invokeMethod<String>('cacheDir') ?? Directory.systemTemp.path;
+      final f = File('$dir/Sibha-update.apk');
+      stage = 'تحميل';
       if (f.existsSync()) f.deleteSync();
       final c = HttpClient()..connectionTimeout = const Duration(seconds: 20);
       var rq = await c.getUrl(Uri.parse(apkUrl!));
@@ -1103,10 +1106,11 @@ class _SettingsPageState extends State<SettingsPage> {
       await sink.close();
       c.close();
       if (got < 1024 * 1024) throw 'incomplete';
+      stage = 'فتح المثبّت';
       final r = await nativeCh.invokeMethod<String>('installApk', {'path': f.path});
       if (r == 'perm') err = 'فعّل «السماح بالتثبيت من هذا التطبيق» ثم ارجع واضغط تحميل مرة أخرى';
     } catch (e) {
-      err = 'تعذّر التحميل أو فتح المثبّت. حمّل الإصدار من صفحة GitHub وثبّته يدوياً.';
+      err = 'فشل في مرحلة «$stage»: ${e.toString().split('\n').first}\nيمكنك الضغط على «فتح صفحة الإصدار» وتحميله يدوياً.';
     }
     if (mounted) setState(() { dlBusy = false; msg = err ?? 'اكتمل التحميل. سيظهر مثبّت أندرويد: اضغط «تحديث» لتأكيد التثبيت.'; });
   }
@@ -1127,6 +1131,7 @@ class _SettingsPageState extends State<SettingsPage> {
               const SizedBox(height: 8),
               if (dlBusy || progress != null) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: LinearProgressIndicator(value: progress, color: gold, minHeight: 8)),
               FilledButton.icon(onPressed: dlBusy ? null : install, icon: const Icon(Icons.download), label: Text(dlBusy ? 'جاري التحميل...' : 'تحميل وتثبيت التحديث')),
+              TextButton(onPressed: () => nativeCh.invokeMethod('openUrl', {'url': 'https://github.com/$kRepo/releases/latest'}), child: const Text('فتح صفحة الإصدار')),
               const Padding(padding: EdgeInsets.only(top: 6), child: Text('بعد التحميل سيفتح مثبّت أندرويد ويطلب تأكيدك. إن طلب السماح بالتثبيت من هذا التطبيق، فعّل الخيار ثم ارجع.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12))),
             ],
             if (msg != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg!, textAlign: TextAlign.center)),
