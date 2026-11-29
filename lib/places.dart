@@ -203,7 +203,7 @@ class _CityPageState extends State<CityPage> {
           Padding(
             padding: const EdgeInsets.all(12),
             child: Column(children: [
-              TextField(onChanged: filter, decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('ابحث باسم المدينة (بالإنجليزية)'), border: OutlineInputBorder())),
+              TextField(onChanged: filter, decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('ابحث باسم المدينة (بالإنجليزية)'), border: OutlineInputBorder())),
               const SizedBox(height: 8),
               FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: Colors.black), onPressed: busy ? null : useGps, icon: const Icon(Icons.my_location), label: const Text('استخدم موقعي الحالي')),
               if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12))),
