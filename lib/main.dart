@@ -246,130 +246,189 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
     save();
   }
 
+  void openPicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF14262B),
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setS) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('الهدف في كل دورة', style: TextStyle(fontSize: 18, color: gold)),
+            Wrap(spacing: 8, children: [
+              for (final t in const [33, 100, 1000, 0])
+                ChoiceChip(
+                  label: Text(t == 0 ? 'مفتوح' : ad(t)),
+                  selected: t == target,
+                  selectedColor: gold.withValues(alpha: .45),
+                  onSelected: (_) {
+                    setState(() { target = t; round = 0; });
+                    save();
+                    setS(() {});
+                  },
+                ),
+            ]),
+            const SizedBox(height: 12),
+            const Text('نوع الاستغفار', style: TextStyle(fontSize: 18, color: gold)),
+            for (var i = 0; i < kinds.length; i++)
+              ListTile(
+                dense: true,
+                title: Text(kinds[i], style: TextStyle(fontSize: 15, color: i == kind ? gold : Colors.white)),
+                trailing: i == kind ? const Icon(Icons.check, color: gold) : null,
+                onTap: () {
+                  setState(() { kind = i; round = 0; });
+                  save();
+                  Navigator.pop(ctx);
+                },
+              ),
+          ]),
+        ),
+      )),
+    );
+  }
+
+  Widget roundBtn(String label, IconData icon, VoidCallback onTap, Color bg) => GestureDetector(
+        onTap: onTap,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 58, height: 58,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: bg, boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6)]),
+            child: Icon(icon, color: Colors.white, size: 28),
+          ),
+          const SizedBox(height: 4),
+          Text(label, style: const TextStyle(fontSize: 13, color: Colors.white, shadows: [Shadow(color: Colors.black87, blurRadius: 4)])),
+        ]),
+      );
+
   @override
   Widget build(BuildContext context) {
     final roundProg = target == 0 ? 1.0 : round / target;
-    final goalProg = (lifetime / goal).clamp(0.0, 1.0);
+    final f = growthOf(lifetime);
+    final lush = f > 0.45;
+    final titleColor = f > 0.75 ? Colors.white : const Color(0xFF4A2F1B);
+    final accent = Color.lerp(const Color(0xFF6B4423), const Color(0xFF0E5C63), (f * 2).clamp(0.0, 1.0))!;
+    final glow = Color.lerp(const Color(0xFFE8B96B), const Color(0xFF5DE0E6), (f * 2).clamp(0.0, 1.0))!;
     return Scaffold(
-      body: Stack(fit: StackFit.expand, children: [
-        ForestBg(lifetime: lifetime),
-        Container(color: const Color(0x55061A20)),
-        SafeArea(
-          child: Column(children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(children: [
-                const Text('سبحة', style: TextStyle(fontSize: 30, color: gold, fontWeight: FontWeight.bold)),
-                const Spacer(),
-                IconButton(icon: const Icon(Icons.menu_book, color: gold), tooltip: 'السجل', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LogPage(days: days, perKind: perKind, lifetime: lifetime)))),
-                IconButton(icon: const Icon(Icons.settings, color: gold), tooltip: 'الإعدادات', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage()))),
-                IconButton(icon: const Icon(Icons.notifications_active, color: gold), tooltip: 'التذكير', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotifPage()))),
-                PopupMenuButton<int>(
-                  icon: const Icon(Icons.more_vert, color: gold),
-                  onSelected: (v) async {
-                    if (v == 1) {
-                      setState(() => round = 0);
-                      save();
-                    }
-                  },
-                  itemBuilder: (_) => const [PopupMenuItem(value: 1, child: Text('تصفير الدورة الحالية'))],
-                ),
-              ]),
-            ),
-            SizedBox(
-              height: 52,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                itemCount: kinds.length,
-                itemBuilder: (c, i) {
-                  final label = kinds[i].length > 22 ? '${kinds[i].substring(0, 20)}…' : kinds[i];
-                  return Padding(
-                    padding: const EdgeInsets.only(left: 6, top: 6, bottom: 6),
-                    child: ChoiceChip(
-                      label: Text(label, style: const TextStyle(fontSize: 15)),
-                      selected: i == kind,
-                      selectedColor: gold.withValues(alpha: .35),
-                      onSelected: (_) {
-                        setState(() {
-                          kind = i;
-                          round = 0;
-                        });
-                        save();
-                      },
-                    ),
-                  );
-                },
-              ),
-            ),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              for (final t in const [33, 100, 1000, 0])
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ChoiceChip(
-                    label: Text(t == 0 ? 'مفتوح' : ad(t)),
-                    selected: t == target,
-                    selectedColor: gold.withValues(alpha: .35),
-                    onSelected: (_) {
-                      setState(() {
-                        target = t;
-                        round = 0;
-                      });
-                      save();
-                    },
-                  ),
-                ),
-            ]),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-                    child: Text(kinds[kind], textAlign: TextAlign.center, style: TextStyle(fontSize: kinds[kind].length > 60 ? 18 : 26, color: Colors.white, height: 1.5, fontWeight: FontWeight.bold)),
-                  ),
-                  GestureDetector(
-                    onTap: tap,
-                    child: SizedBox(
-                      width: 280,
-                      height: 280,
-                      child: CustomPaint(
-                        painter: RingsPainter(goalProg, roundProg),
-                        child: Center(
-                          child: AnimatedScale(
-                            scale: pulse ? 1.05 : 1.0,
-                            duration: const Duration(milliseconds: 90),
-                            child: SizedBox(
-                              width: 210,
-                              height: 210,
-                              child: CustomPaint(
-                                painter: WellPainter(roundProg),
-                                child: Align(
-                                  alignment: const Alignment(0, 0.55),
-                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                    Text(ad(round), style: const TextStyle(fontSize: 44, color: Colors.white, fontWeight: FontWeight.bold, shadows: [Shadow(color: Colors.black87, blurRadius: 6)])),
-                                    Text(target == 0 ? 'دورة مفتوحة' : 'من ${ad(target)}', style: const TextStyle(fontSize: 14, color: Colors.white, shadows: [Shadow(color: Colors.black87, blurRadius: 4)])),
-                                  ]),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: double.infinity, height: 70, child: CustomPaint(painter: StreamsPainter(growthOf(lifetime), lifetime > 0, roundProg))),
-                  Text('اليوم: ${adg(today)}', style: const TextStyle(fontSize: 22, color: gold, fontWeight: FontWeight.bold)),
-                  Text('الأرض: ${stageOf(growthOf(lifetime))}', style: const TextStyle(fontSize: 14, color: Colors.white70)),
-                  Text('الإجمالي: ${adg(lifetime)} من ${adg(goal)}', style: const TextStyle(fontSize: 16, color: Colors.white)),
-                  Text('(${(lifetime * 100 / goal).toStringAsFixed(lifetime * 100 / goal < 0.01 ? 6 : 3).split('').map((c) => c == '.' ? '٫' : String.fromCharCode(0x660 + int.parse(c))).join()}٪)', style: const TextStyle(fontSize: 14, color: Colors.white60)),
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: tap,
+        child: Stack(fit: StackFit.expand, children: [
+          ForestBg(lifetime: lifetime),
+          Positioned.fill(child: CustomPaint(painter: CracksPainter(f))),
+          SafeArea(
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Row(children: [
+                  IconButton(icon: Icon(Icons.settings, color: titleColor), tooltip: 'الإعدادات', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage()))),
+                  IconButton(icon: Icon(Icons.notifications_active, color: titleColor), tooltip: 'التذكير', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotifPage()))),
+                  const Spacer(),
                 ]),
               ),
-            ),
-          ]),
-        ),
-      ]),
+              Text('السبحة الإلكترونية', style: TextStyle(fontSize: 30, color: titleColor, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Color(0x88FFFFFF), blurRadius: 6)])),
+              Text('الهدف: ${adg(goal)}', style: TextStyle(fontSize: 17, color: titleColor.withValues(alpha: .85))),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: openPicker,
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(color: const Color(0xAA0E2A30), borderRadius: BorderRadius.circular(18), border: Border.all(color: gold.withValues(alpha: .6))),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.arrow_drop_down, color: gold),
+                    Flexible(child: Text(kinds[kind], maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: kinds[kind].length > 40 ? 14 : 19, color: Colors.white, height: 1.4, fontWeight: FontWeight.bold))),
+                  ]),
+                ),
+              ),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: 360,
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      const SizedBox(height: 6),
+                      Text('من ${adg(goal)}', style: TextStyle(fontSize: 15, color: titleColor.withValues(alpha: .8))),
+                      Text(adg(lifetime), style: TextStyle(fontSize: 40, color: titleColor, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Color(0x99FFFFFF), blurRadius: 8)])),
+                      AnimatedScale(
+                        scale: pulse ? 1.04 : 1.0,
+                        duration: const Duration(milliseconds: 90),
+                        child: SizedBox(width: 230, height: 230, child: CustomPaint(painter: WellPainter(roundProg, lush: lush))),
+                      ),
+                      Text(target == 0 ? 'الدورة: ${ad(round)}' : 'الدورة: ${ad(round)} / ${ad(target)}', style: const TextStyle(fontSize: 16, color: Colors.white, shadows: [Shadow(color: Colors.black87, blurRadius: 5)])),
+                      SizedBox(width: 360, height: 60, child: CustomPaint(painter: StreamsPainter(f, lifetime > 0, roundProg))),
+                      Text('اليوم: ${adg(today)}  ·  ${stageOf(f)}', style: const TextStyle(fontSize: 16, color: gold, fontWeight: FontWeight.bold, shadows: [Shadow(color: Colors.black87, blurRadius: 5)])),
+                    ]),
+                  ),
+                ),
+              ),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    roundBtn('إعادة', Icons.refresh, () { setState(() => round = 0); save(); }, accent),
+                    GestureDetector(
+                      onTap: tap,
+                      child: Container(
+                        width: 128, height: 128,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: accent,
+                          border: Border.all(color: glow, width: 4),
+                          boxShadow: [BoxShadow(color: glow.withValues(alpha: .7), blurRadius: 22, spreadRadius: 2)],
+                        ),
+                        alignment: Alignment.center,
+                        child: const Text('اضغط\nللتسبيح', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, color: Colors.white, fontWeight: FontWeight.bold, height: 1.3)),
+                      ),
+                    ),
+                    roundBtn('الإحصائيات', Icons.bar_chart, () => Navigator.push(context, MaterialPageRoute(builder: (_) => LogPage(days: days, perKind: perKind, lifetime: lifetime))), accent),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
+}
+
+/// شقوق الأرض الجافة حول البئر: تتلاشى مع نمو الأرض.
+class CracksPainter extends CustomPainter {
+  final double f;
+  CracksPainter(this.f);
+  @override
+  void paint(Canvas c, Size s) {
+    final a = (1 - f * 2.4).clamp(0.0, 1.0);
+    if (a <= 0) return;
+    final rnd = math.Random(11);
+    final p = Paint()
+      ..color = const Color(0xFF6B4423).withValues(alpha: .75 * a)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final origin = Offset(s.width / 2, s.height * 0.62);
+    void branch(Offset from, double ang, double len, double w, int depth) {
+      var pt = from;
+      var an = ang;
+      final steps = 5 + rnd.nextInt(3);
+      for (var i = 0; i < steps; i++) {
+        an += (rnd.nextDouble() - 0.5) * 0.9;
+        final nx = pt + Offset(math.cos(an), math.sin(an)) * (len / steps);
+        p.strokeWidth = w * (1 - i / steps * 0.6);
+        c.drawLine(pt, nx, p);
+        pt = nx;
+        if (depth > 0 && rnd.nextDouble() < 0.35) branch(pt, an + (rnd.nextBool() ? 0.9 : -0.9), len * 0.45, w * 0.6, depth - 1);
+      }
+    }
+    for (var i = 0; i < 11; i++) {
+      final ang = math.pi * (0.05 + 0.9 * i / 10) + (rnd.nextDouble() - 0.5) * 0.2;
+      branch(origin, ang, s.height * (0.22 + rnd.nextDouble() * 0.2), 3.2, 2);
+    }
+  }
+
+  @override
+  bool shouldRepaint(CracksPainter o) => o.f != f;
 }
 
 /// الحلقة الخارجية الرفيعة: التقدم نحو ٣ مليار. الحلقة الأكبر: الدورة الحالية.
@@ -600,7 +659,8 @@ class TreesPainter extends CustomPainter {
 /// بئر حجري مرسوم: يرتفع الماء داخله مع تقدم الدورة.
 class WellPainter extends CustomPainter {
   final double prog;
-  WellPainter(this.prog);
+  final bool lush;
+  WellPainter(this.prog, {this.lush = false});
   @override
   void paint(Canvas c, Size s) {
     final w = s.width, h = s.height;
@@ -727,7 +787,7 @@ class StreamsPainter extends CustomPainter {
 }
 
 
-const kVersion = '1.2.1';
+const kVersion = '1.3.0';
 const kRepo = 'wsalahe/sibha1';
 const nativeCh = MethodChannel('sibha/native');
 
