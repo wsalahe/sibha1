@@ -147,12 +147,12 @@ Future<bool> scheduleHourly() async {
       'حان وقت الاستغفار: أستغفر الله العظيم وأتوب إليه',
       t,
       const NotificationDetails(
-        android: AndroidNotificationDetails('sibha_istighfar_v1', 'تذكير الاستغفار كل ساعة',
+        android: AndroidNotificationDetails('sibha_istighfar_v2', 'تذكير الاستغفار كل ساعة',
             channelDescription: 'صوت الاستغفار كل ساعة',
             importance: Importance.max,
             priority: Priority.high,
             playSound: true,
-            sound: RawResourceAndroidNotificationSound('istighfar'),
+            sound: RawResourceAndroidNotificationSound('istighfar2'),
             audioAttributesUsage: AudioAttributesUsage.notification),
       ),
       androidScheduleMode: exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
@@ -716,8 +716,8 @@ class _NotifPageState extends State<NotifPage> {
               'سبحة',
               'تجربة صوت الاستغفار',
               const NotificationDetails(
-                android: AndroidNotificationDetails('sibha_istighfar_v1', 'تذكير الاستغفار كل ساعة',
-                    importance: Importance.max, priority: Priority.high, playSound: true, sound: RawResourceAndroidNotificationSound('istighfar'), audioAttributesUsage: AudioAttributesUsage.notification),
+                android: AndroidNotificationDetails('sibha_istighfar_v2', 'تذكير الاستغفار كل ساعة',
+                    importance: Importance.max, priority: Priority.high, playSound: true, sound: RawResourceAndroidNotificationSound('istighfar2'), audioAttributesUsage: AudioAttributesUsage.notification),
               ),
             );
           },
