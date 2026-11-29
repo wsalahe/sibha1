@@ -13,7 +13,8 @@ import 'package:timezone/timezone.dart' as tz;
 const gold = Color(0xFFD4AF37);
 const teal = Color(0xFF0C5C5E);
 const mint = Color(0xFF13A78F);
-const goal = 3000000000;
+const goal = 10000000;
+const sceneGoal = 3000000000;
 
 const kinds = <String>[
   'أستغفر الله',
@@ -734,7 +735,7 @@ class _NotifPageState extends State<NotifPage> {
 
 
 /// ٠..١ حسب العدد الكلي (لوغاريتمي حتى ٣ مليار) فتتغير الخلفية تدريجياً من صحراء إلى غابة مثمرة.
-double growthOf(int n) => (math.log(1 + n) / math.log(1 + goal)).clamp(0.0, 1.0);
+double growthOf(int n) => (math.log(1 + n) / math.log(1 + sceneGoal)).clamp(0.0, 1.0);
 
 String stageOf(double f) => f < 0.25 ? 'صحراء' : f < 0.5 ? 'أرض تخضرّ' : f < 0.75 ? 'واحة' : 'غابة مثمرة';
 
