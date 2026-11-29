@@ -299,6 +299,25 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
     save();
   }
 
+  void undo() {
+    if (lifetime <= 0) return;
+    setState(() {
+      today = (days[todayKey()] as num?)?.toInt() ?? 0;
+      lifetime = lifetime > 0 ? lifetime - 1 : 0;
+      if (today > 0) today--;
+      days[todayKey()] = today;
+      if (round > 0) {
+        round--;
+      } else if (target > 0) {
+        round = target - 1;
+      }
+      if (perKind[kind] > 0) perKind[kind]--;
+    });
+    HapticFeedback.selectionClick();
+    save();
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(duration: Duration(seconds: 1), content: Text('تم التراجع عن تسبيحة واحدة')));
+  }
+
   void openPicker() {
     showModalBottomSheet(
       context: context,
@@ -387,6 +406,7 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
                   IconButton(icon: Icon(Icons.settings, color: titleColor), tooltip: 'الإعدادات', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage()))),
                   IconButton(icon: Icon(Icons.notifications_active, color: titleColor), tooltip: 'التذكير', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotifPage()))),
                   const Spacer(),
+                  IconButton(icon: Icon(Icons.undo, color: titleColor), tooltip: 'تراجع عن تسبيحة', onPressed: undo),
                 ]),
               ),
               Text('السبحة الإلكترونية', style: TextStyle(fontFamily: 'Amiri', fontSize: 34, color: titleColor, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Color(0x88FFFFFF), blurRadius: 6)])),
