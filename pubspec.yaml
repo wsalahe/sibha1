@@ -1,7 +1,7 @@
 name: sibha
 description: Sibha istighfar tasbih
 publish_to: none
-version: 1.4.0+7
+version: 1.5.0+8
 environment:
   sdk: ">=3.0.0 <4.0.0"
 dependencies:
@@ -32,3 +32,11 @@ flutter_launcher_icons:
   image_path: assets/icon.png
   adaptive_icon_background: "#061E36"
   adaptive_icon_foreground: assets/icon_fg.png
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-Regular.ttf
+        - asset: assets/fonts/Tajawal-Bold.ttf
+          weight: 700
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Var.ttf

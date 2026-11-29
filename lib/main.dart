@@ -185,7 +185,7 @@ class SibhaApp extends StatelessWidget {
           useMaterial3: true,
           brightness: Brightness.dark,
           colorScheme: ColorScheme.fromSeed(seedColor: teal, brightness: Brightness.dark),
-          fontFamily: 'Amiri',
+          fontFamily: 'Tajawal',
         ),
         home: const SibhaPage(),
       );
@@ -412,11 +412,11 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const SizedBox(height: 6),
                       Text('من ${adg(goal)}', style: TextStyle(fontSize: 15, color: titleColor.withValues(alpha: .8))),
-                      Text(adg(lifetime), style: TextStyle(fontSize: 40, color: titleColor, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Color(0x99FFFFFF), blurRadius: 8)])),
+                      Text(adg(lifetime), style: TextStyle(fontFamily: 'Cairo', fontVariations: const [FontVariation('wght', 800)], fontSize: 40, color: titleColor, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Color(0x99FFFFFF), blurRadius: 8)])),
                       AnimatedScale(
                         scale: pulse ? 1.04 : 1.0,
                         duration: const Duration(milliseconds: 90),
-                        child: SizedBox(width: 230, height: 230, child: CustomPaint(painter: WellPainter(roundProg, lush: lush))),
+                        child: SizedBox(width: 230, height: 230, child: AnimatedWell(prog: roundProg, lush: lush)),
                       ),
                       Text(target == 0 ? 'الدورة: ${ad(round)}' : 'الدورة: ${ad(round)} / ${ad(target)}', style: const TextStyle(fontSize: 16, color: Colors.white, shadows: [Shadow(color: Colors.black87, blurRadius: 5)])),
                       SizedBox(width: 360, height: 60, child: CustomPaint(painter: StreamsPainter(f, lifetime > 0, roundProg))),
@@ -795,53 +795,145 @@ class TreesPainter extends CustomPainter {
 
 
 /// بئر حجري مرسوم: يرتفع الماء داخله مع تقدم الدورة.
-class WellPainter extends CustomPainter {
+class AnimatedWell extends StatefulWidget {
   final double prog;
   final bool lush;
-  WellPainter(this.prog, {this.lush = false});
+  const AnimatedWell({super.key, required this.prog, this.lush = false});
   @override
-  void paint(Canvas c, Size s) {
-    final w = s.width, h = s.height;
-    final body = Rect.fromLTWH(w * 0.12, h * 0.38, w * 0.76, h * 0.52);
-    final stone = Paint()..color = const Color(0xFF9A8F80);
-    final dark = Paint()..color = const Color(0xFF6E655A);
-    c.drawRRect(RRect.fromRectAndRadius(body, const Radius.circular(10)), stone);
-    // صفوف الحجارة
-    final line = Paint()
-      ..color = const Color(0xFF6E655A)
-      ..strokeWidth = 2;
-    for (var r = 1; r < 4; r++) {
-      final y = body.top + body.height * r / 4;
-      c.drawLine(Offset(body.left, y), Offset(body.right, y), line);
-      for (var k = 0; k < 4; k++) {
-        final x = body.left + body.width * (k + (r.isEven ? 0.5 : 0.0)) / 4;
-        if (x > body.left && x < body.right) c.drawLine(Offset(x, y - body.height / 4), Offset(x, y), line);
-      }
-    }
-    // فوهة البئر
-    final rim = Rect.fromLTWH(w * 0.08, h * 0.28, w * 0.84, h * 0.2);
-    c.drawOval(rim, Paint()..color = const Color(0xFFB8AD9C));
-    final hole = rim.deflate(8);
-    c.drawOval(hole, dark);
-    // الماء داخل الفوهة يرتفع
-    final lvl = 0.25 + 0.75 * prog.clamp(0.0, 1.0);
-    c.save();
-    c.clipPath(Path()..addOval(hole));
-    c.drawRect(Rect.fromLTWH(hole.left, hole.bottom - hole.height * lvl, hole.width, hole.height * lvl), Paint()..color = const Color(0xFF3FA9F5));
-    c.restore();
-    c.drawOval(hole, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..color = const Color(0xFF8A7F70));
-    // سقف صغير وبكرة
-    final post = Paint()..color = const Color(0xFF7A4B2A);
-    c.drawRect(Rect.fromLTWH(w * 0.14, h * 0.05, w * 0.05, h * 0.3), post);
-    c.drawRect(Rect.fromLTWH(w * 0.81, h * 0.05, w * 0.05, h * 0.3), post);
-    c.drawRect(Rect.fromLTWH(w * 0.10, h * 0.02, w * 0.80, h * 0.06), Paint()..color = const Color(0xFFA0622D));
+  State<AnimatedWell> createState() => _AnimatedWellState();
+}
+
+class _AnimatedWellState extends State<AnimatedWell> with SingleTickerProviderStateMixin {
+  late final AnimationController ctl;
+  @override
+  void initState() {
+    super.initState();
+    ctl = AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
   }
 
   @override
-  bool shouldRepaint(WellPainter o) => o.prog != prog;
+  void dispose() {
+    ctl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+        child: CustomPaint(painter: WellPainter(widget.prog, lush: widget.lush, t: ctl)),
+      );
+}
+
+class WellPainter extends CustomPainter {
+  final double prog;
+  final bool lush;
+  final Animation<double>? t;
+  WellPainter(this.prog, {this.lush = false, this.t}) : super(repaint: t);
+  @override
+  void paint(Canvas c, Size s) {
+    final w = s.width, h = s.height;
+    final tt = t?.value ?? 0.0;
+    // ظل تحت البئر
+    c.drawOval(Rect.fromLTWH(w * 0.05, h * 0.86, w * 0.9, h * 0.10), Paint()..color = const Color(0x55000000));
+    // جسم البئر الحجري بتدرج
+    final body = Rect.fromLTWH(w * 0.12, h * 0.40, w * 0.76, h * 0.50);
+    c.drawRRect(
+        RRect.fromRectAndRadius(body, const Radius.circular(12)),
+        Paint()
+          ..shader = const LinearGradient(colors: [Color(0xFF857A6B), Color(0xFFB3A793), Color(0xFF857A6B)]).createShader(body));
+    final line = Paint()
+      ..color = const Color(0xFF5E564B)
+      ..strokeWidth = 1.8;
+    for (var r = 1; r < 4; r++) {
+      final y = body.top + body.height * r / 4;
+      c.drawLine(Offset(body.left + 4, y), Offset(body.right - 4, y), line);
+      for (var k = 0; k < 5; k++) {
+        final x = body.left + body.width * (k + (r.isEven ? 0.5 : 0.0)) / 5;
+        if (x > body.left + 4 && x < body.right - 4) c.drawLine(Offset(x, y - body.height / 4), Offset(x, y), line);
+      }
+    }
+    if (lush) {
+      final moss = Paint()..color = const Color(0xCC4E9A4A);
+      for (var i = 0; i < 6; i++) {
+        c.drawOval(Rect.fromLTWH(body.left + 6 + i * body.width / 6.5, body.bottom - 10, 22, 9), moss);
+      }
+    }
+    // الفوهة
+    final rim = Rect.fromLTWH(w * 0.08, h * 0.30, w * 0.84, h * 0.20);
+    c.drawOval(rim, Paint()..color = const Color(0xFFC9BEAA));
+    final hole = rim.deflate(8);
+    c.drawOval(hole, Paint()..color = const Color(0xFF4A423A));
+    // الماء بموجة جيبية متحركة
+    final lvl = 0.25 + 0.65 * prog.clamp(0.0, 1.0);
+    final top = hole.bottom - hole.height * lvl;
+    c.save();
+    c.clipPath(Path()..addOval(hole));
+    for (var layer = 0; layer < 2; layer++) {
+      final path = Path()..moveTo(hole.left, hole.bottom);
+      for (var x = 0.0; x <= hole.width; x += 3) {
+        final ph = (tt + layer * 0.5) * 2 * math.pi;
+        final y = top + math.sin(x / hole.width * 2 * math.pi * 2 + ph * (layer == 0 ? 1 : -1)) * (layer == 0 ? 3.0 : 2.0);
+        path.lineTo(hole.left + x, y);
+      }
+      path.lineTo(hole.right, hole.bottom);
+      path.close();
+      c.drawPath(path, Paint()..color = layer == 0 ? const Color(0xFF3FA9F5) : const Color(0x884FC3F7));
+    }
+    // لمعة على الماء
+    c.drawOval(Rect.fromLTWH(hole.left + hole.width * 0.2, top + 2, hole.width * 0.25, 3), Paint()..color = Colors.white38);
+    c.restore();
+    c.drawOval(
+        hole,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..color = const Color(0xFF8A7F70));
+    // قطرات ماء تسقط وتتكوّن حلقات عند السطح
+    final cx = hole.center.dx;
+    for (var i = 0; i < 3; i++) {
+      final ph = (tt + i / 3) % 1.0;
+      final x = cx + (i - 1) * hole.width * 0.22;
+      final y0 = h * 0.12, y1 = top - 2;
+      if (ph < 0.75) {
+        final y = y0 + (y1 - y0) * (ph / 0.75) * (ph / 0.75);
+        final dp = Path()
+          ..moveTo(x, y - 7)
+          ..quadraticBezierTo(x + 4, y, x, y + 3)
+          ..quadraticBezierTo(x - 4, y, x, y - 7);
+        c.drawPath(dp, Paint()..color = const Color(0xFF8FD3FF));
+      } else {
+        final k = (ph - 0.75) / 0.25;
+        c.drawOval(Rect.fromCenter(center: Offset(x, y1 + 2), width: 6 + 18 * k, height: 2 + 5 * k),
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.5
+              ..color = Colors.white.withValues(alpha: 1 - k));
+      }
+    }
+    // أعمدة وسقف مثلث وبكرة ودلو
+    final post = Paint()..color = const Color(0xFF7A4B2A);
+    c.drawRect(Rect.fromLTWH(w * 0.14, h * 0.10, w * 0.05, h * 0.28), post);
+    c.drawRect(Rect.fromLTWH(w * 0.81, h * 0.10, w * 0.05, h * 0.28), post);
+    c.drawRect(Rect.fromLTWH(w * 0.20, h * 0.15, w * 0.60, h * 0.025), Paint()..color = const Color(0xFF5E3A1E));
+    final roof = Path()
+      ..moveTo(w * 0.06, h * 0.12)
+      ..lineTo(w * 0.5, h * 0.00)
+      ..lineTo(w * 0.94, h * 0.12)
+      ..close();
+    c.drawPath(roof, Paint()..color = const Color(0xFFA0622D));
+    c.drawPath(roof, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = const Color(0xFF6B3F18));
+    // الحبل والدلو يتأرجحان قليلاً
+    final sw = math.sin(tt * 2 * math.pi) * 2;
+    c.drawLine(Offset(w * 0.5, h * 0.165), Offset(w * 0.5 + sw, h * 0.27), Paint()..color = const Color(0xFFD9C49A)..strokeWidth = 2);
+    final bk = Rect.fromCenter(center: Offset(w * 0.5 + sw, h * 0.295), width: w * 0.10, height: h * 0.055);
+    c.drawRRect(RRect.fromRectAndRadius(bk, const Radius.circular(4)), Paint()..color = const Color(0xFF8B5A2B));
+    c.drawCircle(Offset(w * 0.5, h * 0.165), 5, Paint()..color = const Color(0xFF3A2A1A));
+  }
+
+  @override
+  bool shouldRepaint(WellPainter o) => o.prog != prog || o.lush != lush;
 }
 
 /// الماء يخرج من شقوق الأرض تحت البئر ويجري يميناً ويساراً، وكلما زاد الاستغفار طال المجرى واخضرّت الأرض حوله.
@@ -925,7 +1017,7 @@ class StreamsPainter extends CustomPainter {
 }
 
 
-const kVersion = '1.4.0';
+const kVersion = '1.5.0';
 const kRepo = 'wsalahe/sibha1';
 const nativeCh = MethodChannel('sibha/native');
 
