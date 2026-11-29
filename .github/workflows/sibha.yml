@@ -19,6 +19,9 @@ jobs:
           rm -rf test
           mkdir -p android/app/src/main/res/raw
           cp android_overlay/res/raw/* android/app/src/main/res/raw/
+          mkdir -p android/app/src/main/res/xml android/app/src/main/kotlin/com/wsalahe/sibha
+          cp android_overlay/res/xml/* android/app/src/main/res/xml/
+          cp android_overlay/kotlin/* android/app/src/main/kotlin/com/wsalahe/sibha/
           python3 - <<'PY'
           import re,glob
           m='android/app/src/main/AndroidManifest.xml'
@@ -27,11 +30,13 @@ jobs:
               <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
               <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
               <uses-permission android:name="android.permission.VIBRATE"/>
+              <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
               '''
           s=s.replace('<application','    '+perms+'<application',1)
           s=s.replace('<application','<application android:allowBackup="false"',1)
           s=re.sub(r'android:label="[^"]*"','android:label="سبحة"',s,1)
-          recv='''<receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+          recv='''<provider android:name=".UpdateFileProvider" android:authorities="${applicationId}.updates" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths" /></provider>
+                  <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
                   <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
                       <intent-filter>
                           <action android:name="android.intent.action.BOOT_COMPLETED"/>

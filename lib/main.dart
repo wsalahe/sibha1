@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -212,6 +213,7 @@ class _SibhaPageState extends State<SibhaPage> {
                 const Text('سبحة', style: TextStyle(fontSize: 30, color: gold, fontWeight: FontWeight.bold)),
                 const Spacer(),
                 IconButton(icon: const Icon(Icons.menu_book, color: gold), tooltip: 'السجل', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LogPage(days: days, perKind: perKind, lifetime: lifetime)))),
+                IconButton(icon: const Icon(Icons.settings, color: gold), tooltip: 'الإعدادات', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage()))),
                 IconButton(icon: const Icon(Icons.notifications_active, color: gold), tooltip: 'التذكير', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotifPage()))),
                 PopupMenuButton<int>(
                   icon: const Icon(Icons.more_vert, color: gold),
@@ -667,4 +669,126 @@ class StreamsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(StreamsPainter o) => o.f != f || o.started != started || o.round != round;
+}
+
+
+const kVersion = '1.2.0';
+const kRepo = 'wsalahe/sibha1';
+const nativeCh = MethodChannel('sibha/native');
+
+List<int> verParts(String v) {
+  final p = v.replaceAll(RegExp(r'[^0-9.]'), '').split('.');
+  return [for (var i = 0; i < 3; i++) i < p.length ? (int.tryParse(p[i]) ?? 0) : 0];
+}
+
+bool verNewer(String a, String b) {
+  final x = verParts(a), y = verParts(b);
+  for (var i = 0; i < 3; i++) {
+    if (x[i] != y[i]) return x[i] > y[i];
+  }
+  return false;
+}
+
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({super.key});
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  String status = 'اضغط للتحقق من آخر تحديث';
+  bool busy = false, hasUpdate = false, dlBusy = false;
+  double? progress;
+  String? apkUrl, newVer, msg;
+
+  Future<void> check() async {
+    setState(() { busy = true; status = 'جاري التحقق...'; msg = null; });
+    try {
+      final c = HttpClient()..connectionTimeout = const Duration(seconds: 15);
+      final rq = await c.getUrl(Uri.parse('https://api.github.com/repos/$kRepo/releases/latest'));
+      rq.headers.set('Accept', 'application/vnd.github+json');
+      rq.headers.set('User-Agent', 'sibha-app');
+      final rs = await rq.close().timeout(const Duration(seconds: 25));
+      final body = await rs.transform(utf8.decoder).join();
+      c.close();
+      if (rs.statusCode != 200) throw 'HTTP ${rs.statusCode}';
+      final j = jsonDecode(body) as Map<String, dynamic>;
+      final tag = '${j['tag_name']}';
+      final assets = (j['assets'] as List?) ?? [];
+      String? url;
+      for (final a in assets) {
+        if ('${a['name']}'.endsWith('.apk')) url = '${a['browser_download_url']}';
+      }
+      newVer = tag.replaceAll('v', '');
+      apkUrl = url;
+      hasUpdate = url != null && verNewer(tag, kVersion);
+      status = hasUpdate ? 'يوجد تحديث جديد.' : 'أنت على آخر إصدار.';
+      status += '\nالمثبّت: $kVersion · المتاح: $newVer';
+    } catch (e) {
+      hasUpdate = false;
+      status = 'تعذّر التحقق. تأكد من الإنترنت.';
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
+  Future<void> install() async {
+    if (apkUrl == null) return;
+    setState(() { dlBusy = true; progress = 0; msg = null; });
+    String? err;
+    try {
+      final f = File('${Directory.systemTemp.path}/Sibha-update.apk');
+      if (f.existsSync()) f.deleteSync();
+      final c = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+      var rq = await c.getUrl(Uri.parse(apkUrl!));
+      var rs = await rq.close().timeout(const Duration(seconds: 60));
+      var hops = 0;
+      while (rs.isRedirect && hops < 5) {
+        final loc = rs.headers.value('location')!;
+        await rs.drain();
+        rq = await c.getUrl(Uri.parse(loc));
+        rs = await rq.close().timeout(const Duration(seconds: 60));
+        hops++;
+      }
+      if (rs.statusCode != 200) throw 'HTTP ${rs.statusCode}';
+      final total = rs.contentLength;
+      var got = 0;
+      final sink = f.openWrite();
+      await for (final ch in rs.timeout(const Duration(seconds: 60))) {
+        sink.add(ch);
+        got += ch.length;
+        if (total > 0 && mounted) setState(() => progress = got / total);
+      }
+      await sink.close();
+      c.close();
+      if (got < 1024 * 1024) throw 'incomplete';
+      final r = await nativeCh.invokeMethod<String>('installApk', {'path': f.path});
+      if (r == 'perm') err = 'فعّل «السماح بالتثبيت من هذا التطبيق» ثم ارجع واضغط تحميل مرة أخرى';
+    } catch (e) {
+      err = 'تعذّر التحميل أو فتح المثبّت. حمّل الإصدار من صفحة GitHub وثبّته يدوياً.';
+    }
+    if (mounted) setState(() { dlBusy = false; msg = err ?? 'اكتمل التحميل. سيظهر مثبّت أندرويد: اضغط «تحديث» لتأكيد التثبيت.'; });
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('الإعدادات')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
+            const Icon(Icons.system_update, color: gold, size: 40),
+            const SizedBox(height: 8),
+            const Text('سبحة $kVersion', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            Text(status, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            FilledButton(style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: Colors.black), onPressed: busy ? null : check, child: const Text('التحقق من التحديثات')),
+            if (hasUpdate) ...[
+              const SizedBox(height: 8),
+              if (dlBusy || progress != null) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: LinearProgressIndicator(value: progress, color: gold, minHeight: 8)),
+              FilledButton.icon(onPressed: dlBusy ? null : install, icon: const Icon(Icons.download), label: Text(dlBusy ? 'جاري التحميل...' : 'تحميل وتثبيت التحديث')),
+              const Padding(padding: EdgeInsets.only(top: 6), child: Text('بعد التحميل سيفتح مثبّت أندرويد ويطلب تأكيدك. إن طلب السماح بالتثبيت من هذا التطبيق، فعّل الخيار ثم ارجع.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12))),
+            ],
+            if (msg != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg!, textAlign: TextAlign.center)),
+          ]))),
+        ]),
+      );
 }
