@@ -1,7 +1,7 @@
 name: sibha
 description: Sibha istighfar tasbih
 publish_to: none
-version: 1.5.1+9
+version: 1.6.0+10
 environment:
   sdk: ">=3.0.0 <4.0.0"
 dependencies:
@@ -11,6 +11,8 @@ dependencies:
   flutter_local_notifications: ^17.2.4
   timezone: ^0.9.4
   flutter_timezone: ^3.0.1
+  geolocator: ^13.0.2
+  flutter_compass: ^0.8.1
 dev_dependencies:
   flutter_launcher_icons: ^0.13.1
 flutter:
@@ -20,6 +22,7 @@ flutter:
     - assets/bg_dawn.png
     - assets/bg_garden.png
     - assets/figure.png
+    - assets/cities.csv
   fonts:
     - family: Amiri
       fonts:

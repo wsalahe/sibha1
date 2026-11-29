@@ -9,6 +9,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'places.dart';
 
 const gold = Color(0xFFD4AF37);
 const teal = Color(0xFF0C5C5E);
@@ -170,6 +171,9 @@ Future<void> main() async {
   try {
     await initNotif();
     await scheduleHourly();
+  } catch (_) {}
+  try {
+    await loadPlace();
   } catch (_) {}
   runApp(const SibhaApp());
 }
@@ -398,6 +402,7 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
         onTapCancel: () => setState(() => down = false),
         child: Stack(fit: StackFit.expand, children: [
           ForestBg(lifetime: lifetime),
+          const Positioned.fill(child: SkyOverlay()),
           SafeArea(
             child: Column(children: [
               Padding(
@@ -1035,7 +1040,7 @@ class StreamsPainter extends CustomPainter {
 }
 
 
-const kVersion = '1.5.1';
+const kVersion = '1.6.0';
 const kRepo = 'wsalahe/sibha1';
 const nativeCh = MethodChannel('sibha/native');
 
@@ -1157,6 +1162,20 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
             if (msg != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg!, textAlign: TextAlign.center)),
           ]))),
+          Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
+            const Icon(Icons.location_on, color: gold, size: 36),
+            const SizedBox(height: 6),
+            Text('المكان: ${currentPlace.name}${currentPlace.cc.isEmpty ? '' : ' (${currentPlace.cc})'}', style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text('الشروق ${fmtHour(sunHour(currentPlace.localNow, currentPlace.lat, currentPlace.lon, currentPlace.offsetHours, true))} · الغروب ${fmtHour(sunHour(currentPlace.localNow, currentPlace.lat, currentPlace.lon, currentPlace.offsetHours, false))} · القمر: ${moonPhaseName(moonAge(DateTime.now().toUtc()))}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
+            const SizedBox(height: 4),
+            const Text('الشمس والقمر في الشاشة الرئيسية تُحسب محلياً من هذا المكان. لو ما اخترتش مدينة يُستخدم القاهرة.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white60)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, children: [
+              FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: gold, foregroundColor: Colors.black), onPressed: () async { await Navigator.push(context, MaterialPageRoute(builder: (_) => const CityPage())); if (mounted) setState(() {}); }, icon: const Icon(Icons.public), label: const Text('اختيار المدينة / موقعي')),
+              FilledButton.icon(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QiblaPage())), icon: const Icon(Icons.explore), label: const Text('اتجاه القبلة')),
+            ]),
+          ]))),
+          const Padding(padding: EdgeInsets.only(top: 20), child: Text('تصميم: وليد صلاح\nDesigned by Waleed Salah', textAlign: TextAlign.center, style: TextStyle(color: gold, fontWeight: FontWeight.bold, height: 1.6))),
         ]),
       );
 }

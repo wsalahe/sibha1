@@ -14,7 +14,10 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sibha/native").setMethodCallHandler { call, result ->
             try {
-                if (call.method == "cacheDir") {
+                if (call.method == "declination") {
+                    val g = android.hardware.GeomagneticField(call.argument<Double>("lat")!!.toFloat(), call.argument<Double>("lon")!!.toFloat(), 0f, System.currentTimeMillis())
+                    result.success(g.declination.toDouble())
+                } else if (call.method == "cacheDir") {
                     result.success(cacheDir.absolutePath)
                 } else if (call.method == "openUrl") {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(call.argument<String>("url")!!)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
