@@ -787,7 +787,7 @@ class StreamsPainter extends CustomPainter {
 }
 
 
-const kVersion = '1.3.0';
+const kVersion = '1.3.1';
 const kRepo = 'wsalahe/sibha1';
 const nativeCh = MethodChannel('sibha/native');
 
