@@ -378,7 +378,6 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
         onTapCancel: () => setState(() => down = false),
         child: Stack(fit: StackFit.expand, children: [
           ForestBg(lifetime: lifetime),
-          Positioned.fill(child: CustomPaint(painter: CracksPainter(f))),
           SafeArea(
             child: Column(children: [
               Padding(
@@ -390,7 +389,6 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
                 ]),
               ),
               Text('السبحة الإلكترونية', style: TextStyle(fontFamily: 'Amiri', fontSize: 34, color: titleColor, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Color(0x88FFFFFF), blurRadius: 6)])),
-              Text('الهدف: ${adg(goal)}', style: TextStyle(fontSize: 17, color: titleColor.withValues(alpha: .85))),
               const SizedBox(height: 8),
               GestureDetector(
                 onTap: openPicker,
@@ -411,7 +409,6 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
                     width: 360,
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const SizedBox(height: 6),
-                      Text('من ${adg(goal)}', style: TextStyle(fontSize: 15, color: titleColor.withValues(alpha: .8))),
                       Text(adg(lifetime), style: TextStyle(fontFamily: 'Cairo', fontVariations: const [FontVariation('wght', 800)], fontSize: 40, color: titleColor, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Color(0x99FFFFFF), blurRadius: 8)])),
                       AnimatedScale(
                         scale: pulse ? 1.04 : 1.0,
