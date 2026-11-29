@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -175,6 +176,7 @@ Future<void> main() async {
   } catch (_) {}
   try {
     await loadPlace();
+    await loadLang();
   } catch (_) {}
   runApp(const SibhaApp());
 }
@@ -182,11 +184,11 @@ Future<void> main() async {
 class SibhaApp extends StatelessWidget {
   const SibhaApp({super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(valueListenable: langN, builder: (context, lc, _) => MaterialApp(
         title: 'سبحة',
         debugShowCheckedModeBanner: false,
-        locale: const Locale('ar'),
-        builder: (c, w) => Directionality(textDirection: TextDirection.rtl, child: w!),
+        locale: Locale(lc),
+        builder: (c, w) => Directionality(textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr, child: w!),
         theme: ThemeData(
           useMaterial3: true,
           brightness: Brightness.dark,
@@ -194,7 +196,7 @@ class SibhaApp extends StatelessWidget {
           fontFamily: 'Tajawal',
         ),
         home: const SibhaPage(),
-      );
+      ));
 }
 
 class SibhaPage extends StatefulWidget {
@@ -409,10 +411,10 @@ class _SibhaPageState extends State<SibhaPage> with WidgetsBindingObserver {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Row(children: [
-                  IconButton(icon: Icon(Icons.settings, color: titleColor), tooltip: 'الإعدادات', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage()))),
-                  IconButton(icon: Icon(Icons.notifications_active, color: titleColor), tooltip: 'التذكير', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotifPage()))),
+                  IconButton(icon: Icon(Icons.settings, color: titleColor), tooltip: tr('الإعدادات'), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage()))),
+                  IconButton(icon: Icon(Icons.notifications_active, color: titleColor), tooltip: tr('التذكير'), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const NotifPage()))),
                   const Spacer(),
-                  IconButton(icon: Icon(Icons.undo, color: titleColor), tooltip: 'تراجع عن تسبيحة', onPressed: undo),
+                  IconButton(icon: Icon(Icons.undo, color: titleColor), tooltip: tr('تراجع عن تسبيحة'), onPressed: undo),
                 ]),
               ),
               Text('السبحة الإلكترونية', style: TextStyle(fontFamily: 'Amiri', fontSize: 34, color: titleColor, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Color(0x88FFFFFF), blurRadius: 6)])),
@@ -1041,7 +1043,7 @@ class StreamsPainter extends CustomPainter {
 }
 
 
-const kVersion = '1.6.0';
+const kVersion = '1.7.0';
 const kRepo = 'wsalahe/sibha1';
 const nativeCh = MethodChannel('sibha/native');
 
@@ -1162,6 +1164,16 @@ class _SettingsPageState extends State<SettingsPage> {
               const Padding(padding: EdgeInsets.only(top: 6), child: Text('بعد التحميل سيفتح مثبّت أندرويد ويطلب تأكيدك. إن طلب السماح بالتثبيت من هذا التطبيق، فعّل الخيار ثم ارجع.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12))),
             ],
             if (msg != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg!, textAlign: TextAlign.center)),
+          ]))),
+          Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
+            const Icon(Icons.translate, color: gold, size: 36),
+            const SizedBox(height: 6),
+            const Text('لغة التطبيق / Language', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Directionality(textDirection: TextDirection.ltr, child: Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+              for (final e in kLangs.entries)
+                ChoiceChip(label: Text(e.value, textDirection: (e.key == 'ar' || e.key == 'ur') ? TextDirection.rtl : TextDirection.ltr), selected: lang == e.key, onSelected: (_) async { await setLang(e.key); if (mounted) setState(() {}); }),
+            ])),
           ]))),
           Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
             const Icon(Icons.location_on, color: gold, size: 36),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'i18n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
@@ -202,7 +203,7 @@ class _CityPageState extends State<CityPage> {
           Padding(
             padding: const EdgeInsets.all(12),
             child: Column(children: [
-              TextField(onChanged: filter, decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'ابحث باسم المدينة (بالإنجليزية)', border: OutlineInputBorder())),
+              TextField(onChanged: filter, decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('ابحث باسم المدينة (بالإنجليزية)'), border: OutlineInputBorder())),
               const SizedBox(height: 8),
               FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: _gold, foregroundColor: Colors.black), onPressed: busy ? null : useGps, icon: const Icon(Icons.my_location), label: const Text('استخدم موقعي الحالي')),
               if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(msg, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12))),
