@@ -101,5 +101,7 @@ const Map<String, List<String>> kTr = {
   "أحدب متناقص": ["Waning gibbous", "亏凸月", "घटता गिबस", "Gibosa menguante", "Gibbeuse décroissante", "ক্ষয়িষ্ণু গিবাস", "Gibosa minguante", "Убывающая луна", "گھٹتا گبوس"],
   "تربيع أخير": ["Last quarter", "下弦月", "अंतिम चतुर्थांश", "Cuarto menguante", "Dernier quartier", "শেষ চতুর্থাংশ", "Quarto minguante", "Последняя четверть", "آخری چوتھائی"],
   "هلال متناقص": ["Waning crescent", "残月", "घटता अर्धचंद्र", "Menguante", "Croissant décroissant", "ক্ষয়িষ্ণু অর্ধচন্দ্র", "Minguante", "Убывающий серп", "گھٹتا ہلال"],
+  "استثناء التطبيق من توفير البطارية": ["Exempt app from battery saving", "将应用排除在省电限制之外", "ऐप को बैटरी सेविंग से छूट दें", "Excluir la app del ahorro de batería", "Exclure l'appli de l'économie de batterie", "অ্যাপকে ব্যাটারি সেভিং থেকে বাদ দিন", "Isentar o app da economia de bateria", "Исключить приложение из экономии батареи", "ایپ کو بیٹری سیونگ سے مستثنیٰ کریں"],
+  "\nمجدول: ": ["\nScheduled: ", "\n已安排: ", "\nनिर्धारित: ", "\nProgramados: ", "\nProgrammés : ", "\nনির্ধারিত: ", "\nAgendados: ", "\nЗапланировано: ", "\nشیڈول: "],
   "لغة التطبيق / Language": ["Language", "Language", "Language", "Language", "Language", "Language", "Language", "Language", "Language"],
 };

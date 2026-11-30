@@ -699,7 +699,11 @@ class _NotifPageState extends State<NotifPage> {
     try {
       exact = await scheduleHourly();
     } catch (_) {}
-    setState(() => note = on ? (exact ? 'تم الجدولة بدقة.' : 'تم الجدولة. قد يتأخر الإشعار دقائق ما لم تسمح بالمنبّهات الدقيقة.') : 'التذكير متوقف.');
+    var pend = 0;
+    try {
+      pend = (await plugin.pendingNotificationRequests()).where((r) => r.id >= 100 && r.id < 124).length;
+    } catch (_) {}
+    setState(() => note = (on ? (exact ? 'تم الجدولة بدقة.' : 'تم الجدولة. قد يتأخر الإشعار دقائق ما لم تسمح بالمنبّهات الدقيقة.') : 'التذكير متوقف.') + (on ? '\nمجدول: $pend' : ''));
   }
 
   @override
@@ -733,6 +737,11 @@ class _NotifPageState extends State<NotifPage> {
             await a?.requestExactAlarmsPermission();
             await apply();
           },
+        ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.battery_saver),
+          label: const Text('استثناء التطبيق من توفير البطارية'),
+          onPressed: () => nativeCh.invokeMethod('batteryOpt'),
         ),
         OutlinedButton.icon(
           icon: const Icon(Icons.volume_up),
@@ -1043,7 +1052,7 @@ class StreamsPainter extends CustomPainter {
 }
 
 
-const kVersion = '1.7.0';
+const kVersion = '1.7.1';
 const kRepo = 'wsalahe/sibha1';
 const nativeCh = MethodChannel('sibha/native');
 

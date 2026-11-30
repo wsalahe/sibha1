@@ -31,6 +31,8 @@ jobs:
               <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
               <uses-permission android:name="android.permission.VIBRATE"/>
               <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+              <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
               <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
               <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
               <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
@@ -59,6 +61,10 @@ jobs:
           else:
               t=t.replace('compileOptions {','compileOptions {\n        coreLibraryDesugaringEnabled true',1)
               t+='\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n'
+          if g.endswith('.kts'):
+              t=t.replace('release {','release {\n            isMinifyEnabled = false\n            isShrinkResources = false',1)
+          else:
+              t=t.replace('release {','release {\n            minifyEnabled false\n            shrinkResources false',1)
           open(g,'w').write(t)
           PY
           flutter pub get

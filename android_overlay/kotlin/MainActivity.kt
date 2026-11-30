@@ -14,7 +14,10 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sibha/native").setMethodCallHandler { call, result ->
             try {
-                if (call.method == "declination") {
+                if (call.method == "batteryOpt") {
+                    startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    result.success("ok")
+                } else if (call.method == "declination") {
                     val g = android.hardware.GeomagneticField(call.argument<Double>("lat")!!.toFloat(), call.argument<Double>("lon")!!.toFloat(), 0f, System.currentTimeMillis())
                     result.success(g.declination.toDouble())
                 } else if (call.method == "cacheDir") {
