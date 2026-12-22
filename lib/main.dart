@@ -16,7 +16,7 @@ import 'astro.dart';
 const gold = Color(0xFFD4AF37);
 const teal = Color(0xFF0C5C5E);
 const mint = Color(0xFF13A78F);
-const goal = 10000000;
+const goal = 2000000;
 const sceneGoal = 3000000000;
 
 const kinds = <String>[
@@ -91,11 +91,10 @@ String rewardOf(int i) => i < rewards.length ? rewards[i] : '';
   return (value: n * 10, stated: false);
 }
 
-const dailyGoal = 20000;
-const weeklyGoal = 140000;
-const perDayForMonthYear = 20000;
-int daysInMonthOf(DateTime d) => DateTime(d.year, d.month + 1, 0).day;
-int daysInYearOf(DateTime d) => DateTime(d.year, 12, 31).difference(DateTime(d.year, 1, 1)).inDays + 1;
+const dailyGoal = 5000;
+const weeklyGoal = 35000;
+const monthlyGoal = 150000;
+const yearlyGoal = 1825000;
 String dayKey(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 int sumDays(Map<String, dynamic> days, DateTime from, DateTime to) {
   var t = 0;
@@ -623,8 +622,7 @@ class LogPage extends StatelessWidget {
     final weekN = sumDays(days, weekStart, today);
     final monthN = sumDays(days, DateTime(now.year, now.month, 1), today);
     final yearN = sumDays(days, DateTime(now.year, 1, 1), today);
-    final monthGoal = perDayForMonthYear * daysInMonthOf(now);
-    final yearGoal = perDayForMonthYear * daysInYearOf(now);
+
     int sumKinds = 0, stated = 0, est = 0;
     for (var i = 0; i < perKind.length; i++) {
       sumKinds += perKind[i];
@@ -641,10 +639,10 @@ class LogPage extends StatelessWidget {
       appBar: AppBar(title: const Text('الإحصائيات والسجل')),
       body: ListView(padding: const EdgeInsets.all(12), children: [
         const Padding(padding: EdgeInsets.all(8), child: Text('الأهداف', style: TextStyle(fontSize: 20, color: gold))),
-        goalBar('اليوم (٢٠٬٠٠٠)', dayN, dailyGoal),
+        goalBar('اليوم (${adg(dailyGoal)})', dayN, dailyGoal),
         goalBar('هذا الأسبوع (من السبت)', weekN, weeklyGoal),
-        goalBar('هذا الشهر (${ad(daysInMonthOf(now))} يوماً × ٢٠٬٠٠٠)', monthN, monthGoal),
-        goalBar('هذه السنة (${ad(daysInYearOf(now))} يوماً × ٢٠٬٠٠٠)', yearN, yearGoal),
+        goalBar('هذا الشهر', monthN, monthlyGoal),
+        goalBar('هذه السنة', yearN, yearlyGoal),
         goalBar('الهدف الكبير', lifetime, goal),
         Card(child: ListTile(title: const Text('الإجمالي'), trailing: Text(adg(lifetime), style: const TextStyle(fontSize: 20, color: gold)))),
         Card(child: ListTile(
